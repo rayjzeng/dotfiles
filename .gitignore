@@ -9,3 +9,6 @@ dependencies/Brewfile.lock.json
 .claude/*
 !.claude/settings.json
 !.claude/skills/
+
+# Python bytecode from tests that import scripts
+__pycache__/
