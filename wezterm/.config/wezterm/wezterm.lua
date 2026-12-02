@@ -273,9 +273,12 @@ local function remote_host(pane)
     local cwd_host = cwd and cwd.host
     if cwd_host and cwd_host ~= '' and cwd_host ~= wezterm.hostname() then host = cwd_host end
   end
+  -- Mux-server shells aren't SSH sessions, so they never report REMOTE_HOST; name
+  -- devservers by their configured hostname rather than their (possibly :alternate) domain.
   if not host or host == '' then
     local domain = pane:get_domain_name()
-    host = domain ~= 'local' and domain ~= 'TermWizTerminalDomain' and domain or 'SSH'
+    host = work and work.host_name(domain)
+      or domain ~= 'local' and domain ~= 'TermWizTerminalDomain' and domain or 'SSH'
   end
   return host:gsub('[^%w_.:@%-]', ''):sub(1, 32)
 end

@@ -49,6 +49,8 @@ assert(not config.unix_domains[1].connect_automatically, 'ordinary startup would
 local work = dofile(os.getenv('DEVVM_CONFIG_DIR') .. '/wezterm_work.lua')
 local label = work.tab_domain({{active_pane={{domain_name='devserver:devvm123'}}}})
 assert(label == 'alpha', 'host alias missing from tab label')
+assert(work.host_name('devserver:devvm123:alternate') == 'devvm123.example.test', 'alternate domain lost its hostname')
+assert(work.host_name('local') == nil, 'unmanaged domain resolved to a devserver')
 local function formatted(domain, active, width)
   local parts = render({{tab_index=0, is_active=active, active_pane={{domain_name=domain, title='shell'}}}}, {{}}, {{}}, config, false, width)
   assert(type(parts) == 'table', 'Powerline tabs must return formatted segments')

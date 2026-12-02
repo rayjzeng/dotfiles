@@ -49,6 +49,11 @@ function work.is_managed_domain(domain)
   return by_domain[domain] ~= nil
 end
 
+function work.host_name(domain)
+  local host = by_domain[domain]
+  return host and host.name
+end
+
 function work.tab_domain(tab)
   local domain = tab.active_pane and tab.active_pane.domain_name or 'local'
   if domain == 'local' then return 'Local', 'local' end
