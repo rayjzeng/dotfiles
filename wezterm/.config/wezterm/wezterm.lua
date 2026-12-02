@@ -330,7 +330,8 @@ local function domain_color(key, index)
   return domain_colors[hash % #domain_colors + 1]
 end
 
--- Returns the tab's display label, grouping key, and optional color index.
+-- Returns the tab's display label, grouping key, and optional list position, which
+-- picks its color and orders its group.
 local function tab_domain(tab)
   if work then return work.tab_domain(tab) end
   local domain = tab.active_pane and tab.active_pane.domain_name or 'local'
@@ -376,7 +377,9 @@ end
 -- Where a tab with `key` belongs among `keys`, as a 0-based insert position: after
 -- the first same-domain run that contains or follows the focused tab, wrapping to
 -- the first run, so a domain split across groups grows the group you're working in.
-local function grouped_insert_position(keys, focused, key)
+-- A domain with no group yet opens before the first group ranked after it, so
+-- devservers keep their list order however they are opened; unranked ones go last.
+local function grouped_insert_position(keys, ranks, focused, key)
   local first_run_end
   for i = 1, #keys do
     if keys[i] == key and keys[i + 1] ~= key then
@@ -384,7 +387,14 @@ local function grouped_insert_position(keys, focused, key)
       first_run_end = first_run_end or i
     end
   end
-  return first_run_end or #keys
+  if first_run_end then return first_run_end end
+  local rank = ranks[key]
+  if rank then
+    for i = 1, #keys do
+      if ranks[keys[i]] and ranks[keys[i]] > rank then return i - 1 end
+    end
+  end
+  return #keys
 end
 
 -- WezTerm has no tab-created event, so each window remembers the tabs it has
@@ -405,13 +415,14 @@ end
 
 local function group_new_tabs(window, pane)
   local mux_window = window:mux_window()
-  local order, ids, keys, unseen = {}, {}, {}, {}
+  local order, ids, keys, ranks, unseen = {}, {}, {}, {}, {}
   local previous = seen_tabs[mux_window:window_id()]
   for _, tab in ipairs(mux_window:tabs()) do
     local id = tab:tab_id()
     table.insert(order, id)
     ids[id] = true
-    keys[id] = select(2, mux_tab_domain(tab))
+    local _, key, rank = mux_tab_domain(tab)
+    keys[id], ranks[key] = key, rank
     if previous and not previous.ids[id] then
       local pane_id = tab:active_pane():pane_id()
       if placed_panes[pane_id] then placed_panes[pane_id] = nil else table.insert(unseen, id) end
@@ -429,7 +440,7 @@ local function group_new_tabs(window, pane)
     local desired_keys = {}
     for i, existing in ipairs(desired) do desired_keys[i] = keys[existing] end
     local focused = index_of(desired, previous.active) or #desired
-    table.insert(desired, grouped_insert_position(desired_keys, focused, keys[id]) + 1, id)
+    table.insert(desired, grouped_insert_position(desired_keys, ranks, focused, keys[id]) + 1, id)
   end
 
   -- MoveTab only acts on the active tab; queued actions run in order.

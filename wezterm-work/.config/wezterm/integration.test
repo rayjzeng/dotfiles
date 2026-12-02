@@ -322,6 +322,11 @@ end)
                                            for row in native_alpha() if row['tab_id'] == native_tab])
         run('merge', 'alpha')
         wait_for(lambda: all(session_windows(marker) == {main} for marker in (alpha_content, beta_content, split_content)), 'merged process membership')
+        def host_order():
+            titles = [row['title'] for row in listing() if row['window_id'] == main]
+            return [title for title in dict.fromkeys(titles) if title in ('DEVVM_ALPHA', 'DEVVM_BETA')]
+        # Alpha rejoins after beta, but the devservers list puts alpha first.
+        wait_for(lambda: host_order() == ['DEVVM_ALPHA', 'DEVVM_BETA'], 'merged host takes its list position')
         def tab_extents(window):
             extents = {}
             for row in listing():
