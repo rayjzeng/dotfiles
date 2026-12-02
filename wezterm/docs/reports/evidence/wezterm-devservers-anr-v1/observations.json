@@ -1,7 +1,7 @@
 {
   "date": "2026-11-18",
   "client_hostname": "rayzeng-mac",
-  "remote_hostname": "devvm58157.lla0.facebook.com",
+  "remote_hostname": "devvm58157.example.net",
   "version_both": "05343b387085842b434d267f91b6b0ec157e4331",
   "head": "fe1262a081260d0e2383a1deb01c06bea7eb6447",
   "source_sha256": {

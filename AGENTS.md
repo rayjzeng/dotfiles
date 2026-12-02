@@ -4,7 +4,17 @@ This file provides guidance to coding agents and automation harnesses working in
 
 ## What This Is
 
-A GNU Stow-managed dotfiles repository. Each top-level directory is a stow package that symlinks into `$HOME` (or a specified target).
+A GNU Stow-managed dotfiles repository. Configuration package directories
+mirror paths under `$HOME` (or a specified target); other top-level directories
+hold shared sources, dependencies, or documentation.
+
+## Documentation
+
+Keep the root `README.md` focused on human-facing features and everyday usage.
+Put installation, environment selection, setup, and troubleshooting in the
+`init-dotfiles` skill. Use focused skills to hold detailed workflows for tasks
+that `init-dotfiles` delegates to them, and link to those skills instead of
+duplicating their instructions.
 
 ## Setup Commands
 
@@ -41,7 +51,7 @@ Zsh plugins and a vim plugin fork are tracked as submodules under `zsh/.zmodules
 
 ### Other Integration Points
 
-- **WezTerm** dynamically colors the tab bar purple for remote/SSH sessions via the `update-status` event handler. Shell integration (`~/.config/wezterm/wezterm.sh`, sourced from `.zshrc`) enables scroll-to-prompt (Shift+Up/Down) and CWD tracking — this file is not stow-managed and must be downloaded manually (see Setup Commands).
+- **WezTerm** is the core terminal across profiles. It dynamically colors the tab bar purple for remote/SSH sessions via `update-status`; shell integration (`~/.config/wezterm/wezterm.sh`, sourced from `.zshrc`) enables scroll-to-prompt (Shift+Up/Down) and CWD tracking. The integration file is downloaded separately; see the `wezterm-setup` skill.
 - **fzf** is configured in zsh (using `fd` as the default command) and in vim (leader `s` prefix: `sf` files, `sg` ripgrep, `ss` buffers).
 - **zsh/.zmodules/third-party** zsh modules need to be updated manually but should be relatively stable:
     - [curl completions](https://github.com/curl/curl/blob/master/scripts/completion.pl)

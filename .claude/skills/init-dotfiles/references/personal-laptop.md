@@ -32,6 +32,7 @@ When GitHub SSH is not already configured:
 Merge directives into an existing `github.com` block rather than replacing the
 whole SSH config.
 
-## Optional Components
+## WezTerm
 
-- If WezTerm is installed, stow its config and download `wezterm.sh`.
+WezTerm is the core terminal for this profile. Install JetBrainsMono Nerd Font
+Mono for the Powerline separators and follow the `wezterm-setup` skill.

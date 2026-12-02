@@ -5,7 +5,8 @@ description: Configure the Claude Code status line setting. Use when the user sa
 
 # Claude Status Line Setup
 
-Configure the Claude Code status line to show working directory, git/sl branch with dirty/staged indicators, model name, and context window usage.
+Configure the Claude Code status line to show working directory, git/Sapling
+branch with dirty/staged indicators, model name, and context-window usage.
 
 ## Configuration
 
@@ -33,6 +34,17 @@ Add this `statusLine` block to the user's `~/.claude/settings.json` (or the appr
 
 ## Workflow
 
-1. Read the target settings file (`~/.claude/settings.json` or project `.claude/settings.local.json`)
-2. Add or replace the `statusLine` block with the configuration above
-3. Verify the JSON is valid with `jq . < settings-file`
+1. Use the user settings file `~/.claude/settings.json` by default. Use a
+   project-local settings file only when the user requests project scope.
+2. Read and parse the existing file before editing. Add or replace only the
+   top-level `statusLine` object; preserve every other setting. If the file is
+   absent, create a JSON object containing `statusLine`.
+3. Keep a recoverable copy before replacing an existing file. Write the result
+   atomically so a failed edit cannot leave partial JSON.
+4. Verify the result with `jq empty < settings-file`. If Claude Code is
+   running, confirm the setting loaded with `/status` or by checking the
+   rendered status line.
+
+Claude Code also offers `/statusline` to generate a status line interactively.
+Use that command when the user wants a new custom status line rather than this
+repository's shared layout. See the current [status line documentation](https://code.claude.com/docs/en/statusline).

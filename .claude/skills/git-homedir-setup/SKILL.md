@@ -43,6 +43,7 @@ Confirm that the managed identity, proxy, certificate, and credential settings
 are appropriate for the machine, then run:
 
    ```sh
+   stow --simulate --verbose=2 git-homedir
    stow git-homedir
    ```
 

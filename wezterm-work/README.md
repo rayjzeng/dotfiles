@@ -4,48 +4,13 @@ The shared `wezterm` package provides a native bottom Powerline tab bar, domain
 colors, pane navigation, search, and scrollback tools. The optional `wezterm-work`
 package adds Enkaku server connections and the `devvm` command.
 
-## Get started
+## Getting started
 
-For full dotfiles setup, follow the [environment setup guide](../.claude/skills/init-dotfiles/SKILL.md).
-The work package is intended for work machines with Enkaku.
-
-Local requirements: WezTerm, GNU Stow, Python 3, `ek`, and JetBrainsMono Nerd Font
-Mono. Each server needs `wezterm-mux-server`. The configured font supplies the
-Powerline separators.
-
-From the dotfiles checkout, preview and install both WezTerm packages:
-
-```sh
-mkdir -p ~/.config/wezterm
-stow --simulate --verbose=2 --no-folding wezterm wezterm-work
-stow --no-folding wezterm wezterm-work
-```
-
-Install shell integration for zsh prompt navigation and working-directory tracking:
-
-```sh
-curl -o ~/.config/wezterm/wezterm.sh \
-  https://raw.githubusercontent.com/wez/wezterm/main/assets/shell-integration/wezterm.sh
-```
-
-The shared `.zshrc` sources this file when present and puts `~/.local/bin` on PATH.
-It also loads the work package's `devvm` completion from the user completion directory.
-
-Initialize the host list once:
-
-```sh
-devvm init
-devvm ls
-```
-
-`devvm init` imports Enkaku's known targets into `~/.config/wezterm/devservers`.
-It refuses to overwrite an existing list. Edit that list to choose your servers
-and aliases, then start a fresh WezTerm process to register their mux domains.
-
-```sh
-devvm                    # Connect and gather configured servers
-devvm primary            # Open/focus just one server
-```
+Use the [init-dotfiles skill](../.claude/skills/init-dotfiles/SKILL.md) to
+select the environment, then the [wezterm-setup skill](../.claude/skills/wezterm-setup/SKILL.md)
+to install and configure WezTerm. This guide covers the interface, keyboard
+shortcuts, server commands, and local settings after setup. The work package is
+intended for work machines with Enkaku.
 
 Normal WezTerm startup opens a local shell. Server connections are explicit.
 
@@ -147,10 +112,11 @@ lines of text, so only the first line opens. TUIs that wrap text themselves
 cause this: Codex breaks a long URL after its `?`, and Claude Code breaks it at
 the window edge.
 
-The work package also recognizes Meta task/diff/paste IDs and supported fbsource
-path/line references as links. An ID inside a full Meta URL opens the full URL.
-Source references open in VS Code Insiders through the Meta source-link service;
-only the reference is clickable, not its `-->`, `---` or `>>> Lint for` prefix.
+The work package also recognizes internal task, diff, and paste IDs and
+supported source path/line references as links. An ID inside an internal URL
+opens that URL. Source references open in VS Code Insiders through the
+configured source-link service; only the reference is clickable, not its
+`-->`, `---` or `>>> Lint for` prefix.
 
 ### Scrollback and search
 
@@ -216,8 +182,8 @@ The host list is machine-local at `~/.config/wezterm/devservers`:
 
 ```text
 # Full hostname, followed by an optional alias.
-devvm12345.example.facebook.com primary
-devvm67890.example.facebook.com experiments
+devvm12345.example.net primary
+devvm67890.example.net experiments
 ```
 
 Blank lines and `#` comments are supported. Use simple aliases containing letters,
@@ -240,7 +206,7 @@ return {
 
 Local settings override the shared configuration. For a personal setup, install
 only `wezterm`; the native bar and terminal shortcuts remain available, while
-Enkaku shortcuts and Meta hyperlinks are absent.
+Enkaku shortcuts and internal source links are absent.
 
 ## Persistence and layout behavior
 
@@ -297,7 +263,7 @@ next helper connection. The bar itself creates no terminal panes or resize loop.
 | Host selector is ambiguous | Run `devvm ls`, then use a full hostname or exact alias |
 | New host is not registered | Start a fresh WezTerm process after `devvm add` or editing the list |
 | Labels or shortcuts have not updated | Press `Cmd+R` outside search mode; inspect `wezterm show-keys` |
-| Prompt navigation does nothing | Install `wezterm.sh` and open a new zsh session |
+| Prompt navigation does nothing | Follow the `wezterm-setup` skill to install or refresh `wezterm.sh`, then open a new zsh session |
 | Powerline separators look wrong | Install/select JetBrainsMono Nerd Font Mono |
 | Connection fails | Check `ek status` and complete any authentication prompt; retry that host |
 | A command reports another command is running | Let the active operation finish, then retry |
@@ -305,14 +271,11 @@ next helper connection. The bar itself creates no terminal panes or resize loop.
 | GUI lags while devservers are attached | Check `relays/<host>.connections` in the state directory; restart WezTerm if any reads above 1 |
 | A GUI request times out | Confirm `wezterm-work` is installed and reload; inspect `~/.local/state/wezterm-devservers/startup.log` if the helper started a GUI |
 
-To uninstall the work tools:
+To uninstall the work tools, follow the `wezterm-setup` skill so the shared
+package setup is updated consistently.
 
-```sh
-stow --delete --no-folding wezterm-work
-```
-
-The host list remains for a later reinstall. The shared WezTerm package continues
-providing the native bar and terminal shortcuts.
+The host list remains for a later reinstall. The shared WezTerm package
+continues providing the native bar and terminal shortcuts.
 
 ## Verification and engineering notes
 

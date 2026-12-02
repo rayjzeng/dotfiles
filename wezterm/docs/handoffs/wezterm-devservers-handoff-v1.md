@@ -107,9 +107,9 @@ Untracked machine-local configuration:
 The current host list, in order:
 
 ```text
-devvm5324.dkl0.facebook.com
-devvm58157.lla0.facebook.com
-devvm66816.atn0.facebook.com
+devvm5324.example.net
+devvm58157.example.net
+devvm66816.example.net
 ```
 
 Keep actual hostnames and aliases machine-local rather than hardcoding them in
@@ -144,7 +144,7 @@ it unless the user requests a change.
 
 ### Work/personal separation
 
-The shared package loads the work module only when installed. Meta hyperlink
+The shared package loads the work module only when installed. Internal hyperlink
 rules were moved into the work package. Personal config is checked without
 Enkaku/work domains. This is a **machine-level opt-in**, not simultaneous isolated
 personal/work GUI profiles on one Mac. No global `wezterm-gui` wrapper, app clones,

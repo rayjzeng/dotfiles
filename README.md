@@ -1,34 +1,11 @@
 # Dotfiles
 
-GNU Stow-managed configuration for zsh, Vim, tmux, Starship, and WezTerm.
-Each package installs links into your home directory. Work-specific WezTerm tools
-are an optional package.
+Personal shell, editor, terminal, Git, and coding-agent configuration. WezTerm
+is the core terminal across profiles, with shared defaults and machine-specific
+extension points.
 
-## Setup
-
-Use the [init-dotfiles guide](.claude/skills/init-dotfiles/SKILL.md) for your environment:
-
-- [Personal laptop](.claude/skills/init-dotfiles/references/personal-laptop.md)
-- [Meta work laptop](.claude/skills/init-dotfiles/references/work-laptop.md)
-- [Meta remote server](.claude/skills/init-dotfiles/references/work-remote.md)
-
-Clone with submodules:
-
-```sh
-git clone --recurse-submodules https://github.com/rayjzeng/dotfiles.git ~/dotfiles
-cd ~/dotfiles
-```
-
-Preview packages before installing them:
-
-```sh
-stow --simulate --verbose=2 zsh vim tmux starship
-stow zsh vim tmux starship
-```
-
-The environment guides cover dependencies, existing configuration conflicts,
-Git setup, terminal keybindings, and plugin installation. Homebrew profiles are
-[personal](dependencies/Brewfile) and [work](dependencies/work/Brewfile).
+For installation, environment-specific setup, or troubleshooting, follow the
+[init-dotfiles skill](.claude/skills/init-dotfiles/SKILL.md).
 
 ## Packages and features
 
@@ -38,10 +15,10 @@ Git setup, terminal keybindings, and plugin installation. Homebrew profiles are
 | `starship` | Shared shell prompt |
 | `vim` | Vim entry point, editing/navigation bindings, Git integration, and plugins; shares configuration with `nvim/init.vim` |
 | `tmux` | Mouse support, copy mode, pane/window navigation, splitting, and resizing |
-| `wezterm` | Native bottom Powerline tab bar, domain colors, pane navigation, search, and scrollback tools |
-| `wezterm-work` | Enkaku connections, persistent server sessions, host picker, and the `devvm` CLI with zsh completion |
-| `git-homedir` | Git configuration; apply with the [Git setup guide](.claude/skills/git-homedir-setup/SKILL.md) to preserve local settings |
-| `codex` | Shared Codex status-line tooling |
+| `wezterm` | Core terminal config with native bottom Powerline tab bar, domain colors, pane navigation, search, and scrollback tools |
+| `wezterm-work` | Work-profile Enkaku connections, persistent server sessions, host picker, and the `devvm` CLI with zsh completion |
+| `git-homedir` | Git defaults, ignore rules, and portable shared settings |
+| `codex` | Shared Codex agent instructions and status-line tooling |
 
 Vim is the editor currently used and tested. The shared configuration also
 recognizes Neovim and chooses its plugin directory accordingly.
@@ -55,7 +32,7 @@ and bold text. There is no terminal-pane footer.
 
 With `wezterm-work` installed, `devvm` gathers local and configured server tabs
 into the main window. Explicitly detached servers have their own windows.
-The [WezTerm user guide](wezterm-work/README.md) covers installation, all shortcuts,
+The [WezTerm user guide](wezterm-work/README.md) covers everyday usage, shortcuts,
 host configuration, connection/authentication, and session behavior.
 
 On macOS, `Cmd` means Command and `Opt` means Option:
@@ -93,23 +70,3 @@ tab; use domain detachment when you want remote sessions to keep running.
 Direct server attachment preserves processes, scrollback, and existing splits.
 Initial consolidation of several server windows flattens panes moved from other
 windows into separate tabs.
-
-## Machine-local configuration
-
-Use these files for machine-specific settings:
-
-| Application | Override files |
-|---|---|
-| zsh | `~/.zshrc.before.zsh`, `~/.zshrc.after.zsh` |
-| Vim | `~/.vimrc.before.vim`, `~/.vimrc.after.vim` |
-| tmux | `~/.tmux.local.conf` |
-| WezTerm | `~/.config/wezterm/wezterm_local.lua`, returning a settings table |
-| WezTerm work tools | `~/.config/wezterm/devservers`, containing hosts and optional aliases |
-
-WezTerm shell integration is downloaded separately to
-`~/.config/wezterm/wezterm.sh`; `.zshrc` sources it when present. It provides
-prompt markers and working-directory tracking. Use `stow --no-folding wezterm`
-so this downloaded file stays outside the repository-managed links.
-
-Zsh modules are submodules under `zsh/.zmodules/`. The files in
-`zsh/.zmodules/third-party/` are maintained manually.

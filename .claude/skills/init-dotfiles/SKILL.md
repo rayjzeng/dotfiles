@@ -1,12 +1,13 @@
 ---
 name: init-dotfiles
-description: Bootstrap or audit the rayjzeng/dotfiles repo on personal laptops, Meta work laptops, and Meta remote servers while preserving machine-specific configuration.
+description: Bootstrap, set up, debug, or audit the rayjzeng/dotfiles repository on personal laptops, work laptops, and remote servers while preserving machine-specific configuration.
 ---
 
 # Init Dotfiles
 
-Set up the dotfiles repository according to the machine's environment. Avoid
-applying laptop, personal, or SSH assumptions to Meta remote servers.
+Use this skill to coordinate repository setup and debugging. Keep detailed
+procedures in the focused skills it delegates to, and read only the selected
+environment reference for machine-specific choices.
 
 ## Select the Environment
 
@@ -14,81 +15,124 @@ Detect the platform with `uname -s` and inspect `/etc/os-release` on Linux.
 Determine which environment the user is configuring:
 
 - **Personal laptop**: read [references/personal-laptop.md](references/personal-laptop.md).
-- **Meta work laptop**: read [references/work-laptop.md](references/work-laptop.md).
-- **Meta remote server** (devserver, OD, or similar): read
+- **Work laptop**: read [references/work-laptop.md](references/work-laptop.md).
+- **Work remote server** (development server or similar): read
   [references/work-remote.md](references/work-remote.md).
 
-Read only the selected environment reference. Ask the user which environment
-this is when it is not explicit or reliably known. Do not infer that a machine
-is a laptop merely because a WezTerm executable is visible.
+Read only the selected environment reference. Ask which environment applies
+when it is not explicit or reliably known. Do not infer that a machine is a
+laptop merely because a WezTerm executable is visible.
 
-## Shared Workflow
+## Bootstrap and Setup
 
-1. Confirm the repository root and required bootstrap tools. Repository helper
-   scripts use `/bin/bash`; zsh is required only for the interactive shell and
-   zkbd configuration.
-2. Install missing dependencies according to the selected environment. Inspect
-   an existing executable or symlink before replacing it, and verify the
-   expected command name after installation. When Starship is unavailable from
+1. If the repository is not checked out, clone it with submodules:
+
+   ```sh
+   git clone --recurse-submodules https://github.com/rayjzeng/dotfiles.git ~/dotfiles
+   cd ~/dotfiles
+   ```
+
+   For an existing checkout, confirm its root and current Git status before
+   editing or changing configuration. Preserve unrelated changes.
+2. Confirm the required bootstrap tools. Repository helper scripts use
+   `/bin/bash`; zsh is required only for the interactive shell and zkbd setup.
+   Install missing dependencies according to the selected environment
+   reference. Inspect an existing executable or symlink before replacing it,
+   then verify the expected command name. When Starship is unavailable from
    the system package manager, use its installer:
 
    ```sh
    curl -sS https://starship.rs/install.sh | sh
    ```
-3. Initialize submodules:
+3. Initialize or update submodules:
 
    ```sh
-   git submodule init
-   git submodule update --recursive
+   git submodule update --init --recursive
    ```
 
-4. Use the `git-homedir-setup` skill for Git. Preserve machine-specific
-   identities, credential helpers, proxies, certificates, includes, URL
-   rewrites, and existing ignore rules. Never use `stow --adopt` for Git.
-5. Preview each applicable package with `stow --simulate --verbose=2` before
-   running Stow:
+4. Use the `git-homedir-setup` skill for Git. It chooses between managed
+   symlinks and local copies while preserving machine-specific identities,
+   credential helpers, proxies, certificates, includes, URL rewrites, and
+   ignore rules. Never use `stow --adopt` for Git.
+5. Before stowing `codex`, inspect any existing regular
+   `~/.codex/AGENTS.md`. If it matches `codex/.codex/AGENTS.md` exactly, preview
+   and adopt it so Stow can create the managed link:
 
    ```sh
-   stow tmux
-   stow zsh
-   stow vim
-   stow starship
+   cmp ~/.codex/AGENTS.md codex/.codex/AGENTS.md
+   stow --simulate --adopt --no-folding codex
+   stow --adopt --no-folding codex
+   ```
+
+   If the files differ, stop and reconcile the shared instructions before
+   replacing either copy. Do not adopt differing content blindly. The `codex`
+   package installs shared `~/.codex/AGENTS.md` instructions and Codex
+   status-line tooling. Stow it with `--no-folding` so machine-local files such
+   as `~/.codex/config.toml` remain outside the package link.
+
+   Preview the shared packages before applying them:
+
+   ```sh
+   stow --simulate --verbose=2 tmux zsh vim starship
+   stow --simulate --verbose=2 --no-folding codex
+   stow tmux zsh vim starship
+   stow --no-folding codex
    ```
 
    If Stow rejects an absolute symlink that resolves to the exact managed
-   source, replace only that symlink and rerun Stow so it creates its normal
-   relative link. Stop on any other conflict. The `vim` package also provides
-   the Neovim entry point through links back to `nvim/`.
-6. Configure only installed agent harnesses:
-   - For Claude Code, ensure `jq` is installed and use the
-     `claude-status-line-setup` skill. Preserve unrelated settings.
-   - For Codex, use the `codex-status-line-setup` skill. The `codex` package
-     contains shared status-line tooling.
-7. Apply WezTerm configuration only when the selected environment enables it.
-   Before stowing, create `~/.config/wezterm` and use
-   `stow --no-folding wezterm` so the downloaded `wezterm.sh` stays outside the
-   repository. Add `wezterm-work` to the same command when the environment
-   reference selects it. Then install the shell integration:
+   source, replace only that symlink and rerun Stow. Stop and diagnose any other
+   conflict before changing the target.
 
-   ```sh
-   curl -o ~/.config/wezterm/wezterm.sh https://raw.githubusercontent.com/wez/wezterm/main/assets/shell-integration/wezterm.sh
-   ```
-8. Use the `zkbd-setup` skill. Reuse existing bindings when possible and avoid
-   launching interactive `zkbd` when all required variants already exist.
-9. Install Vim plugins with `vim +PlugInstall +qall` when they are absent.
+6. Configure only installed agent harnesses, using their focused skills:
+   - Claude Code: use `claude-status-line-setup`; preserve unrelated settings.
+   - Codex: use `codex-status-line-setup`; preserve machine-specific
+     `~/.codex/config.toml` settings.
+7. Set up WezTerm in every profile with the `wezterm-setup` skill. It installs
+   the shared package and shell integration on desktop and remote shell hosts;
+   install the GUI client only on desktop profiles. Work-laptop profiles may
+   also install the optional `wezterm-work` extensions.
 
-## Verification
+8. Use the `zkbd-setup` skill to check and configure current-terminal,
+   `tmux-256color`, and `screen-256color` bindings. Reuse existing bindings
+   when possible; avoid launching interactive `zkbd` when all required
+   variants already exist.
+9. Install Vim plugins with `vim +PlugInstall +qall` only when they are absent.
+
+## Machine-local Configuration
+
+Keep per-machine settings in the supported override files instead of changing
+shared package sources:
+
+| Application | Local file | Purpose |
+|---|---|---|
+| zsh | `~/.zshrc.before.zsh`, `~/.zshrc.after.zsh` | Settings before or after the shared shell config |
+| Vim | `~/.vimrc.before.vim`, `~/.vimrc.after.vim` | Settings before or after the shared Vim config |
+| tmux | `~/.tmux.local.conf` | Machine-specific tmux settings |
+| WezTerm | `~/.config/wezterm/wezterm_local.lua` | A Lua settings table applied locally |
+| WezTerm work tools | `~/.config/wezterm/devservers` | Machine-local host names and optional aliases |
+
+The active Codex `config.toml` and downloaded WezTerm `wezterm.sh` also remain
+machine-local; Stow links only the shared instructions and WezTerm package
+files.
+
+## Debugging and Verification
+
+For an audit or repair, inspect the current Git status, relevant Stow package,
+destination paths, and symlink targets before changing anything. Delegate Git,
+agent status lines, zkbd, and WezTerm details to their focused skills. Preview
+Stow changes before applying them, and stop on conflicts that cannot be
+resolved without risking local configuration.
 
 Report only checks applicable to the selected environment:
 
-- managed tmux, zsh, Vim, Starship, and selected Codex links resolve into the
-  repository;
-- Git uses either managed symlinks or verified local copies, and the global
-  excludes file is active;
+- shared tmux, zsh, Vim, Starship, and Codex links resolve into the repository;
+- Git uses managed symlinks or verified local copies, and the global excludes
+  file is active;
 - required commands are installed, including `fd`, `jq`, and `starship`;
 - installed agent harnesses have their managed status line;
 - current-terminal, `tmux-256color`, and `screen-256color` zkbd files exist;
 - Vim plugins are installed;
-- SSH and WezTerm checks appear only when enabled for the environment.
+- SSH and GUI-client checks apply only where appropriate; verify WezTerm shell
+  integration in every profile.
 
 Report intentionally skipped components as skipped, not missing.

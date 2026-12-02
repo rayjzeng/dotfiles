@@ -37,7 +37,7 @@ be eliminated.
 Reviewed the [handoff](../handoffs/wezterm-devservers-handoff-v1.md), shared
 configuration, work module, domain module, menu script, connection helper, and
 GUI fixture. Inspected live remote layouts through existing Enkaku forwards and
-read process state on `devvm58157.lla0.facebook.com` with targeted `ek run`
+read process state on `devvm58157.example.net` with targeted `ek run`
 commands. No live pane was closed, resized, or sent input by this investigation.
 
 Both the Mac client and Linux server report WezTerm version

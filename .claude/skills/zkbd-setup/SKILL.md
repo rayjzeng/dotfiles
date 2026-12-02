@@ -16,6 +16,7 @@ equivalent files for the terminal names used by multiplexers.
 2. From the dotfiles repository, stow the zsh package if needed:
 
    ```sh
+   stow --simulate --verbose=2 zsh
    stow zsh
    ```
 
