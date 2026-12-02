@@ -163,20 +163,24 @@ local function focus(window, pane)
   select(0)
 end
 
--- A window spans its tabs' largest width and height: the GUI resizes every tab with
--- the window but never grows a smaller attached tab, so any one tab may be undersized
--- in either dimension.
+-- A window spans its local tabs' largest width and height: the GUI resizes every tab
+-- with the window but never grows a smaller attached tab, so any one tab may be
+-- undersized in either dimension. Attached server tabs report the server's size, not
+-- the window's; measuring them fed each fit into the next until the window outgrew
+-- what the GPU can draw.
 local function window_size(window)
   local cols, rows = 0, 0
   for _, tab in ipairs(window:tabs()) do
-    local size = tab:get_size()
-    cols, rows = math.max(cols, size.cols), math.max(rows, size.rows)
+    if tab:active_pane():get_domain_name() == 'local' then
+      local size = tab:get_size()
+      cols, rows = math.max(cols, size.cols), math.max(rows, size.rows)
+    end
   end
-  return { cols = cols, rows = rows }
+  if cols > 0 then return { cols = cols, rows = rows } end
 end
 
 -- The size server tabs are fitted to before attaching: the destination's on-screen
--- size, or the largest open window while a fresh destination has no GUI yet.
+-- size, or the largest open window while the destination has no GUI or local tab yet.
 local function attach_size(destination)
   local largest
   for _, gui in ipairs(wezterm.gui.gui_windows()) do
@@ -184,7 +188,7 @@ local function attach_size(destination)
       local window = gui:mux_window()
       return window_size(window), window:window_id()
     end)
-    if ok then
+    if ok and size then
       if id == destination:window_id() then return size end
       if not largest or size.cols > largest.cols then largest = size end
     end
