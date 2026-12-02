@@ -283,6 +283,11 @@ local function remote_host(pane)
   return host:gsub('[^%w_.:@%-]', ''):sub(1, 32)
 end
 
+-- WezTerm lays out tabs first and gives the right status only the leftover cells,
+-- so each window's tabs are capped to leave room for its status.
+local NEW_TAB_BUTTON_CELLS = 3
+local tab_width_budget = {}
+
 local last_sample, system_status
 wezterm.on('update-status', guarded('system-status', function(window, pane)
   local now = os.time()
@@ -296,7 +301,7 @@ wezterm.on('update-status', guarded('system-status', function(window, pane)
     if disk then table.insert(system_status, ' ' .. disk) end
   end
 
-  local status, background = {}, tab_background
+  local status, status_cells, background = {}, 0, tab_background
   local function segment(text, color)
     table.insert(status, { Background = { Color = background } })
     table.insert(status, { Foreground = { Color = color } })
@@ -304,12 +309,15 @@ wezterm.on('update-status', guarded('system-status', function(window, pane)
     table.insert(status, { Background = { Color = color } })
     table.insert(status, { Foreground = { Color = '#f8f8f2' } })
     table.insert(status, { Text = ' ' .. text .. ' ' })
+    status_cells = status_cells + 1 + wezterm.column_width(' ' .. text .. ' ')
     background = color
   end
 
   local host = remote_host(pane)
   if host and host ~= '' then segment('󰣀 ' .. host, '#594779') end
   if #system_status > 0 then segment(table.concat(system_status, '  '), '#41475d') end
+  local tab_cells = window:active_tab():get_size().cols - status_cells - NEW_TAB_BUTTON_CELLS
+  tab_width_budget[window:window_id()] = math.floor(tab_cells / #window:mux_window():tabs())
   window:set_right_status(wezterm.format(status))
 end))
 local domain_colors = { '#8be9fd', '#bd93f9', '#50fa7b', '#ffb86c', '#ff79c6', '#82aaff', '#f1fa8c' }
@@ -339,6 +347,7 @@ wezterm.on('format-tab-title', guarded('format-tab-title', function(tab, tabs, p
   local background = (tab.is_active or hover) and color or tab_background
   local foreground = (tab.is_active or hover) and tab_background or color
   local title = tostring((tab.tab_index or 0) + 1) .. ' ' .. label .. ' · ' .. resolve_tab_title(tab)
+  max_width = math.min(max_width, tab_width_budget[tab.window_id] or max_width)
   if max_width < 4 then
     return { { Foreground = { Color = foreground } }, { Background = { Color = background } },
       { Text = wezterm.truncate_right(title, math.max(max_width, 0)) } }
