@@ -5,6 +5,9 @@ local socket_dir = os.getenv('DEVVM_SOCKET_DIR') or wezterm.home_dir .. '/.local
 local state_dir = os.getenv('DEVVM_STATE_DIR') or wezterm.home_dir .. '/.local/state/wezterm-devservers'
 local helper = os.getenv('DEVVM_HELPER') or wezterm.home_dir .. '/.local/bin/devvm'
 local guard = helper:gsub('[^/]*$', '') .. 'devvm-guard'
+-- A GUI launched from the Dock inherits launchd's PATH, which lacks the WezTerm CLI
+-- and Enkaku (/usr/local/bin) that the helper calls.
+local helper_path = wezterm.executable_dir .. ':/usr/local/bin:' .. (os.getenv('PATH') or '/usr/bin:/bin')
 local workspace = 'devservers'
 local hosts, by_name, by_domain, by_short = {}, {}, {}, {}
 
@@ -214,7 +217,8 @@ local function relocate_host(host, destination, force)
     local old = wezterm.mux.get_domain(name)
     if old and old:state() == 'Attached' then old:detach() end
   end
-  local group = { '/bin/bash', helper, '--group', host.name, destination:get_workspace() }
+  local group = { '/usr/bin/env', 'PATH=' .. helper_path, '/bin/bash', helper, '--group', host.name,
+    destination:get_workspace() }
   local size = attach_size(destination)
   if size then
     table.insert(group, tostring(size.cols))
@@ -331,6 +335,7 @@ end
 local function open_from_key(window, pane, host)
   window:perform_action(wezterm.action.SpawnCommandInNewTab {
     domain = { DomainName = 'local' }, cwd = wezterm.home_dir, args = { '/bin/bash', helper, host.name },
+    set_environment_variables = { PATH = helper_path },
   }, pane)
 end
 
@@ -376,6 +381,7 @@ function work.apply_to_config(config)
   table.insert(config.keys, { key = '0', mods = 'CMD|OPT', action = wezterm.action_callback(function(window, pane)
     window:perform_action(wezterm.action.SpawnCommandInNewTab {
       domain = { DomainName = 'local' }, cwd = wezterm.home_dir, args = { '/bin/bash', helper, 'local' },
+      set_environment_variables = { PATH = helper_path },
     }, pane)
   end) })
   wezterm.on('user-var-changed', receive_request)
