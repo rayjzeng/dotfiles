@@ -54,9 +54,15 @@ laptop merely because a WezTerm executable is visible.
    symlinks and local copies while preserving machine-specific identities,
    credential helpers, proxies, certificates, includes, URL rewrites, and
    ignore rules. Never use `stow --adopt` for Git.
-5. Before stowing `codex`, inspect any existing regular
-   `~/.codex/AGENTS.md`. If it matches `codex/.codex/AGENTS.md` exactly, preview
-   and adopt it so Stow can create the managed link:
+5. Before stowing agent packages, inspect the existing instruction files:
+
+   | Package | Home file | Shared source |
+   |---|---|---|
+   | `codex` | `~/.codex/AGENTS.md` | `codex/.codex/AGENTS.md` |
+   | `claude` | `~/.claude/CLAUDE.md` | `claude/.claude/CLAUDE.md` |
+
+   For Codex, if an existing regular file matches its shared source exactly,
+   preview and adopt it so Stow can create the managed link:
 
    ```sh
    cmp ~/.codex/AGENTS.md codex/.codex/AGENTS.md
@@ -64,19 +70,36 @@ laptop merely because a WezTerm executable is visible.
    stow --adopt --no-folding codex
    ```
 
+   Claude Code's shared source is a relative symlink to
+   `codex/.codex/AGENTS.md`, keeping both harnesses' instructions in sync. It
+   works even when only the `claude` package is stowed. Do not use `--adopt`
+   for Claude Code: adoption can replace the source symlink with a regular
+   file. If an existing regular home file matches, move it to a backup before
+   stowing:
+
+   ```sh
+   cmp ~/.claude/CLAUDE.md claude/.claude/CLAUDE.md
+   claude_backup_dir=$(mktemp -d "$HOME/.claude-instructions-backup.XXXXXX")
+   mv ~/.claude/CLAUDE.md "$claude_backup_dir/CLAUDE.md"
+   stow --simulate --no-folding claude
+   stow --no-folding claude
+   ```
+
    If the files differ, stop and reconcile the shared instructions before
    replacing either copy. Do not adopt differing content blindly. The `codex`
-   package installs shared `~/.codex/AGENTS.md` instructions and Codex
-   status-line tooling. Stow it with `--no-folding` so machine-local files such
-   as `~/.codex/config.toml` remain outside the package link.
+   package installs shared instructions and Codex status-line tooling; `claude`
+   installs equivalent shared instructions for Claude Code. Stow both with
+   `--no-folding` so machine-local files such as `~/.codex/config.toml` and
+   `~/.claude/settings.json` remain outside the package links.
 
-   Preview the shared packages before applying them:
+   Preview the shared packages before applying them. Include only installed
+   agent harnesses; this example includes both:
 
    ```sh
    stow --simulate --verbose=2 tmux zsh vim starship
-   stow --simulate --verbose=2 --no-folding codex
+   stow --simulate --verbose=2 --no-folding codex claude
    stow tmux zsh vim starship
-   stow --no-folding codex
+   stow --no-folding codex claude
    ```
 
    If Stow rejects an absolute symlink that resolves to the exact managed
@@ -111,9 +134,9 @@ shared package sources:
 | WezTerm | `~/.config/wezterm/wezterm_local.lua` | A Lua settings table applied locally |
 | WezTerm work tools | `~/.config/wezterm/devservers` | Machine-local host names and optional aliases |
 
-The active Codex `config.toml` and downloaded WezTerm `wezterm.sh` also remain
-machine-local; Stow links only the shared instructions and WezTerm package
-files.
+The active Codex `config.toml`, Claude Code `settings.json`, and downloaded
+WezTerm `wezterm.sh` also remain machine-local; Stow links only the shared
+instructions, managed tooling, and WezTerm package files.
 
 ## Debugging and Verification
 
@@ -125,7 +148,8 @@ resolved without risking local configuration.
 
 Report only checks applicable to the selected environment:
 
-- shared tmux, zsh, Vim, Starship, and Codex links resolve into the repository;
+- shared tmux, zsh, Vim, Starship, and installed agent-package links resolve into
+  the repository;
 - Git uses managed symlinks or verified local copies, and the global excludes
   file is active;
 - required commands are installed, including `fd`, `jq`, and `starship`;

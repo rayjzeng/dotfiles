@@ -6,6 +6,7 @@
 - Give plan files descriptive, versioned names, such as `llm-standards-v1.md`.
 - Address every reviewer comment. Explain any disagreement or deferral.
 - Keep each commit to one logical change and make it build independently. When revising a stack, amend fixes into the commit that introduced the problem and restack its descendants. Use an imperative subject that says what changed. In the body, explain why and link relevant context.
+- Run the repository's checks appropriate to the change. If a public interface changes, check affected callers and dependent components. Report what ran, the relevant results, and any unresolved failures or checks that could not be run.
 
 ## Code
 

@@ -19,6 +19,7 @@ For installation, environment-specific setup, or troubleshooting, follow the
 | `wezterm-work` | Work-profile Enkaku connections, persistent server sessions, host picker, and the `devvm` CLI with zsh completion |
 | `git-homedir` | Git defaults, ignore rules, and portable shared settings |
 | `codex` | Shared Codex agent instructions and status-line tooling |
+| `claude` | Shared Claude Code agent instructions |
 
 Vim is the editor currently used and tested. The shared configuration also
 recognizes Neovim and chooses its plugin directory accordingly.
